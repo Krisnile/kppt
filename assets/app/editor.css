@@ -1,0 +1,546 @@
+/* ============================================================
+   KPPT · Markdown 编辑器（学术 / 办公汇报风格）
+   ============================================================ */
+
+:root {
+  --kppt-ink: #1f2937;
+  --kppt-navy: #1f3a5f;
+  --kppt-navy-dark: #14263d;
+  --kppt-accent: #2f5d8a;
+  --kppt-line: #d8dee6;
+  --kppt-bg: #f4f6f8;
+  --kppt-panel: #f7f8fa;
+  --kppt-card: #ffffff;
+  --kppt-muted: #5b6675;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--kppt-bg);
+  color: var(--kppt-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------- 顶栏 ---------------- */
+.kppt-editor-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+  flex: 0 0 52px;
+  padding: 0 16px;
+  background: var(--kppt-navy-dark);
+  color: #f8fafc;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.2);
+  z-index: 10;
+}
+.kppt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.kppt-brand .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #7e9cba;
+}
+.kppt-editor-stats {
+  color: #cbd5e1;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.kppt-editor-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* ---------------- 按钮 ---------------- */
+.kppt-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 8px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.12s ease, border-color 0.12s ease,
+    color 0.12s ease;
+}
+.kppt-btn:focus-visible,
+.kppt-select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--kppt-accent);
+  outline-offset: 1px;
+}
+.kppt-btn.kppt-ghost {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+}
+.kppt-btn.kppt-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.kppt-btn.kppt-primary {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--kppt-navy-dark);
+  font-weight: 600;
+}
+.kppt-btn.kppt-primary:hover {
+  background: #e8edf2;
+}
+.kppt-btn.kppt-subtle {
+  background: #fff;
+  border-color: var(--kppt-line);
+  color: #334155;
+}
+.kppt-btn.kppt-subtle:hover {
+  background: #f4f6f8;
+  border-color: #cbd5e1;
+}
+.kppt-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.kppt-control-label {
+  cursor: default;
+}
+
+/* ---------------- 第二行工具栏 ---------------- */
+.kppt-editor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--kppt-line);
+  overflow-x: auto;
+}
+.kppt-editor-toolbar .kppt-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--kppt-line);
+  margin: 0 4px;
+  flex: 0 0 auto;
+}
+.kppt-editor-toolbar .kppt-select {
+  border: 1px solid var(--kppt-line);
+  border-radius: 4px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+/* ---------------- 主区域 ---------------- */
+.kppt-editor-main {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.1fr);
+  min-height: 0;
+}
+.kppt-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.kppt-pane + .kppt-pane {
+  border-left: 1px solid var(--kppt-line);
+}
+.kppt-pane-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--kppt-line);
+  font-size: 12.5px;
+  color: var(--kppt-muted);
+}
+.kppt-pane-title strong {
+  color: #334155;
+  font-weight: 600;
+}
+
+#kppt-md-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  border: 0;
+  padding: 16px 18px 40vh;
+  background: #fbfcfd;
+  color: var(--kppt-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+    monospace;
+  font-size: 13.5px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+#kppt-md-input::placeholder {
+  color: #94a3b8;
+}
+
+/* ---------------- 预览 ---------------- */
+#kppt-preview {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 22px;
+  background: #eef1f4;
+}
+.kppt-preview-empty {
+  margin: 12vh auto 0;
+  max-width: 460px;
+  text-align: center;
+  color: var(--kppt-muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+.kppt-slide-card {
+  max-width: 880px;
+  margin: 0 auto 20px;
+  background: var(--kppt-card);
+  border: 1px solid var(--kppt-line);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+.kppt-slide-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  background: var(--kppt-panel);
+  border-bottom: 1px solid var(--kppt-line);
+  color: var(--kppt-muted);
+  font-size: 12px;
+}
+.kppt-slide-badge em {
+  font-style: normal;
+  color: var(--kppt-navy);
+  font-weight: 600;
+}
+.kppt-slide-body {
+  padding: 26px 32px 30px;
+}
+.kppt-slide-body > :first-child {
+  margin-top: 0;
+}
+.kppt-slide-body > :last-child {
+  margin-bottom: 0;
+}
+
+/* 预览内容排版 */
+.kppt-slide-body h1,
+.kppt-slide-body h2,
+.kppt-slide-body h3 {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman",
+    "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: 0.01em;
+}
+.kppt-slide-body h1 {
+  font-size: 28px;
+  margin: 0.4em 0 0.3em;
+}
+.kppt-slide-body h2 {
+  font-size: 22px;
+  margin: 0.5em 0 0.4em;
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid var(--kppt-line);
+}
+.kppt-slide-body h3 {
+  font-size: 18px;
+  margin: 0.5em 0 0.3em;
+}
+.kppt-slide-body p,
+.kppt-slide-body li {
+  line-height: 1.75;
+}
+.kppt-slide-body table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13.5px;
+  max-width: 100%;
+}
+.kppt-slide-body th,
+.kppt-slide-body td {
+  border: 1px solid var(--kppt-line);
+  padding: 6px 10px;
+}
+.kppt-slide-body th {
+  background: #eef1f5;
+  font-weight: 600;
+}
+.kppt-slide-body blockquote {
+  margin: 12px 0;
+  padding: 8px 14px;
+  border-left: 3px solid #64748b;
+  background: var(--kppt-panel);
+  color: #475569;
+}
+.kppt-slide-body img {
+  max-width: 100%;
+}
+.kppt-slide-body pre {
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  color: #24292f;
+  border-radius: 4px;
+  padding: 14px 16px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.kppt-slide-body pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+.kppt-slide-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.kppt-slide-body :not(pre) > code {
+  background: #eef1f5;
+  color: var(--kppt-ink);
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
+}
+.kppt-notes-box {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed #b6c0cb;
+  border-radius: 4px;
+  background: var(--kppt-panel);
+  color: #475569;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.kppt-notes-box strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--kppt-muted);
+}
+.kppt-vertical-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+.kppt-vertical-divider::before,
+.kppt-vertical-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--kppt-line);
+}
+
+/* ---------------- 页脚 / 帮助 ---------------- */
+.kppt-editor-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 28px;
+  height: 28px;
+  padding: 0 14px;
+  background: #fff;
+  border-top: 1px solid var(--kppt-line);
+  color: var(--kppt-muted);
+  font-size: 12px;
+}
+
+.kppt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.45);
+}
+.kppt-modal-card {
+  width: min(760px, 100%);
+  max-height: 84vh;
+  overflow: auto;
+  padding: 22px 26px;
+  border: 1px solid var(--kppt-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--kppt-ink);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.22);
+}
+.kppt-modal-card h2 {
+  margin-top: 0;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman",
+    "Songti SC", "STSong", "SimSun", serif;
+}
+.kppt-modal-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.kppt-modal-card td,
+.kppt-modal-card th {
+  border: 1px solid var(--kppt-line);
+  padding: 5px 9px;
+  text-align: left;
+}
+.kppt-modal-card code {
+  background: #eef1f5;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.kppt-modal-close {
+  float: right;
+}
+.kppt-modal-note {
+  margin-bottom: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 860px) {
+  body {
+    overflow: auto;
+  }
+  .kppt-editor-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(300px, 45vh) minmax(400px, 55vh);
+    overflow: visible;
+  }
+  .kppt-pane + .kppt-pane {
+    border-left: 0;
+    border-top: 1px solid var(--kppt-line);
+  }
+  #kppt-md-input {
+    padding-bottom: 30px;
+  }
+  .kppt-editor-header {
+    height: auto;
+    min-height: 52px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 7px 10px;
+    padding: 8px 10px;
+  }
+  .kppt-editor-actions {
+    flex: 1 0 100%;
+    margin-left: 0;
+    padding-bottom: 2px;
+    gap: 5px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .kppt-editor-actions [data-action="play"] {
+    order: -2;
+  }
+  .kppt-editor-actions [data-action="download"] {
+    order: -1;
+  }
+  .kppt-btn {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+  .kppt-editor-footer {
+    flex: 0 0 30px;
+    height: 30px;
+  }
+  .kppt-editor-footer > span:nth-child(n + 2) {
+    display: none;
+  }
+  .kppt-modal {
+    padding: 12px;
+  }
+  .kppt-modal-card {
+    padding: 18px;
+  }
+  .kppt-modal-card table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .kppt-brand {
+    font-size: 14px;
+  }
+  .kppt-editor-stats {
+    font-size: 12px;
+  }
+  .kppt-editor-toolbar {
+    padding-inline: 10px;
+    overscroll-behavior-inline: contain;
+  }
+  .kppt-pane-title {
+    padding-inline: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .kppt-pane-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #kppt-preview {
+    padding: 12px;
+  }
+  .kppt-slide-body {
+    padding: 22px 20px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kppt-btn {
+    transition: none;
+  }
+}

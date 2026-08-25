@@ -1,0 +1,65 @@
+{
+  "name": "kppt",
+  "version": "1.3.0",
+  "description": "开箱即用、完全离线的企业级 Markdown 网页演示系统。基于 reveal.js 二次开发，支持演讲者视图、画笔、激光笔、会议计时、全文搜索与 PDF 导出。",
+  "license": "MIT",
+  "homepage": "https://github.com/Krisnile/kppt#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Krisnile/kppt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Krisnile/kppt/issues"
+  },
+  "type": "commonjs",
+  "main": "lib/index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "kppt": "bin/kppt.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "index.d.ts",
+    "assets/",
+    "index.html",
+    "editor.html",
+    "slides.md",
+    "server.py",
+    "start.command",
+    "start.bat",
+    "docs/",
+    "tools/",
+    "tests/",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE",
+    ".gitignore"
+  ],
+  "scripts": {
+    "start": "node bin/kppt.js serve",
+    "check": "node bin/kppt.js check",
+    "smoke": "node bin/kppt.js smoke",
+    "test": "node bin/kppt.js smoke",
+    "build": "node bin/kppt.js export --zip",
+    "sync": "node bin/kppt.js sync",
+    "prepublishOnly": "node bin/kppt.js check && node bin/kppt.js smoke"
+  },
+  "keywords": [
+    "presentation",
+    "slides",
+    "ppt",
+    "markdown",
+    "reveal-js",
+    "meeting",
+    "offline",
+    "report",
+    "kppt"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

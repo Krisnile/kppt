@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14263d">
+  <title>KPPT · 演示文稿</title>
+
+  <link rel="stylesheet" href="assets/vendor/reveal/dist/reset.css">
+  <link rel="stylesheet" href="assets/vendor/reveal/dist/reveal.css">
+  <link rel="stylesheet" id="kppt-theme-css" href="assets/vendor/reveal/dist/theme/white.css">
+  <link rel="stylesheet" href="assets/vendor/highlight/github.min.css">
+  <link rel="stylesheet" href="assets/app/app.css">
+
+  <script>
+    // 官方 PDF 导出模式：https://revealjs.com/pdf-export/
+    (function () {
+      if (/print-pdf/gi.test(window.location.search)) {
+        document.documentElement.classList.add('print-pdf');
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.type = 'text/css';
+        link.href = 'assets/app/pdf.css';
+        document.head.appendChild(link);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides" id="kppt-slides"></div>
+  </div>
+
+  <!-- 可选的保密 / 版权脚注 -->
+  <div class="kppt-footnote" id="kppt-footnote" hidden></div>
+
+  <!-- 画笔 / 激光画布 -->
+  <canvas id="kppt-ink" aria-hidden="true"></canvas>
+
+  <!-- 加载遮罩 -->
+  <div id="kppt-loading" aria-hidden="true">
+    <div class="kppt-spinner"></div>
+    <div>正在加载演示文稿…</div>
+  </div>
+
+  <!-- 悬浮工具栏 -->
+  <nav class="kppt-toolbar" id="kppt-toolbar" aria-label="演示工具">
+    <a class="kppt-btn" href="editor.html" title="打开 Markdown 编辑器" data-feature="editorLink">编辑</a>
+    <button class="kppt-btn" type="button" data-action="overview" title="总览全部幻灯片 (O)" data-feature="overview">总览</button>
+    <button class="kppt-btn" type="button" data-action="jump" title="跳转到指定页 (G)" data-feature="jump">跳页</button>
+    <button class="kppt-btn" type="button" data-action="search" title="全文搜索 (Ctrl/Cmd+Shift+F)" data-feature="search">搜索</button>
+    <span class="kppt-sep" aria-hidden="true"></span>
+    <button class="kppt-btn" type="button" data-action="pen" id="kppt-pen-btn" title="在幻灯片上画标记" data-feature="pen" aria-pressed="false">画笔</button>
+    <span class="kppt-pen-colors" id="kppt-pen-colors" data-feature="pen" hidden>
+      <button class="kppt-color-dot" type="button" data-color="#b91c1c" style="background:#b91c1c" aria-label="选择深红画笔" title="深红"></button>
+      <button class="kppt-color-dot" type="button" data-color="#1f4e79" style="background:#1f4e79" aria-label="选择深蓝画笔" title="深蓝"></button>
+      <button class="kppt-color-dot" type="button" data-color="#1e7145" style="background:#1e7145" aria-label="选择深绿画笔" title="深绿"></button>
+      <button class="kppt-color-dot" type="button" data-color="#b45309" style="background:#b45309" aria-label="选择棕色画笔" title="棕色"></button>
+      <button class="kppt-color-dot" type="button" data-color="#ffffff" style="background:#ffffff" aria-label="选择白色画笔" title="白色"></button>
+    </span>
+    <button class="kppt-btn" type="button" data-action="laser" id="kppt-laser-btn" title="激光笔（红色光点）" data-feature="laser" aria-pressed="false">激光笔</button>
+    <button class="kppt-btn" type="button" data-action="clear-ink" title="清除当前页墨迹" data-feature="clearInk">清墨</button>
+    <span class="kppt-sep" aria-hidden="true"></span>
+    <button class="kppt-btn" type="button" data-action="timer" title="会议计时器" data-feature="timer" aria-controls="kppt-timer-panel" aria-expanded="false">计时</button>
+    <label class="kppt-btn kppt-control-label" title="主题" data-feature="theme">
+      主题
+      <select class="kppt-select" id="kppt-theme-select" aria-label="选择主题">
+        <option value="white">白色</option>
+        <option value="black">黑色</option>
+        <option value="league">League</option>
+        <option value="beige">米色</option>
+        <option value="sky">天空</option>
+        <option value="night">夜晚</option>
+        <option value="serif">衬线</option>
+        <option value="simple">简约</option>
+        <option value="solarized">Solarized</option>
+        <option value="moon">月亮</option>
+        <option value="blood">深红</option>
+        <option value="dracula">Dracula</option>
+      </select>
+    </label>
+    <span class="kppt-sep" aria-hidden="true"></span>
+    <button class="kppt-btn" type="button" data-action="notes" title="演讲者视图：当前页 + 备注 + 计时 (S)" data-feature="notes">演讲者视图</button>
+    <button class="kppt-btn" type="button" data-action="pause" title="暂停放映 / 黑屏 (B)" data-feature="pause">暂停</button>
+    <button class="kppt-btn" type="button" data-action="fullscreen" title="全屏 (F)" data-feature="fullscreen">全屏</button>
+    <button class="kppt-btn" type="button" data-action="print" title="打印 / 导出 PDF" data-feature="print" aria-controls="kppt-print-menu" aria-expanded="false">导出 PDF</button>
+    <button class="kppt-btn" type="button" data-action="help" title="快捷键与语法帮助 (?)" data-feature="help" aria-controls="kppt-help" aria-expanded="false">帮助</button>
+  </nav>
+
+  <!-- 打印菜单 -->
+  <div class="kppt-pop" id="kppt-print-menu" role="menu" aria-label="PDF 导出选项" hidden>
+    <button class="kppt-btn" type="button" role="menuitem" data-print="slides">导出幻灯片 PDF</button>
+    <button class="kppt-btn" type="button" role="menuitem" data-print="notes">导出幻灯片及备注 PDF</button>
+    <p>浏览器会打开打印对话框，请选择“另存为 PDF”。</p>
+  </div>
+
+  <!-- 计时器 -->
+  <div class="kppt-timer-panel" id="kppt-timer-panel" role="group" aria-label="会议计时器" hidden>
+    <strong class="kppt-timer-display" id="kppt-timer-display">00:00</strong>
+    <div class="kppt-timer-presets" aria-label="倒计时预设">
+      <button class="kppt-btn" type="button" data-minutes="3">3 分</button>
+      <button class="kppt-btn" type="button" data-minutes="5">5 分</button>
+      <button class="kppt-btn" type="button" data-minutes="10">10 分</button>
+      <button class="kppt-btn" type="button" data-minutes="15">15 分</button>
+      <button class="kppt-btn" type="button" data-minutes="30">30 分</button>
+    </div>
+    <div class="kppt-timer-actions">
+      <button class="kppt-btn" type="button" id="kppt-timer-toggle">开始</button>
+      <button class="kppt-btn" type="button" id="kppt-timer-reset">重置</button>
+    </div>
+  </div>
+
+  <!-- 底部快捷键提示 -->
+  <div id="kppt-hint" aria-hidden="true"></div>
+
+  <!-- 帮助弹窗 -->
+  <div class="kppt-modal" id="kppt-help" hidden>
+    <div class="kppt-modal-card" role="dialog" aria-modal="true" aria-labelledby="kppt-help-title">
+      <button class="kppt-btn kppt-modal-close" type="button" data-action="close-help">关闭</button>
+      <h2 id="kppt-help-title">使用帮助</h2>
+      <div class="kppt-grid">
+        <div class="kppt-col">
+          <h3>放映快捷键</h3>
+          <table>
+            <tr><td><code>→ / 空格</code></td><td>下一页</td></tr>
+            <tr><td><code>←</code></td><td>上一页</td></tr>
+            <tr><td><code>O</code> / <code>Esc</code></td><td>总览</td></tr>
+            <tr><td><code>G</code></td><td>跳转到指定页</td></tr>
+            <tr><td><code>S</code></td><td>演讲者视图</td></tr>
+            <tr><td><code>F</code></td><td>全屏</td></tr>
+            <tr><td><code>B</code> / <code>.</code></td><td>暂停（黑屏）</td></tr>
+            <tr><td><code>Ctrl/Cmd+Shift+F</code></td><td>全文搜索</td></tr>
+            <tr><td><code>Alt+点击</code></td><td>局部放大</td></tr>
+          </table>
+        </div>
+        <div class="kppt-col">
+          <h3>Markdown 幻灯片</h3>
+          <table>
+            <tr><td><code>---</code></td><td>横向分页</td></tr>
+            <tr><td><code>--</code></td><td>纵向子页</td></tr>
+            <tr><td><code>Notes:</code></td><td>演讲者备注</td></tr>
+            <tr><td><code>| a | b |</code></td><td>表格</td></tr>
+            <tr><td><code>```js</code></td><td>代码高亮</td></tr>
+            <tr><td><code>$...$</code> / <code>$$...$$</code></td><td>数学公式</td></tr>
+            <tr><td><code>- 项目 &lt;!-- .element: class="fragment" --&gt;</code></td><td>分步显示</td></tr>
+            <tr><td><code>![图片](xxx.png)</code></td><td>插入图片</td></tr>
+          </table>
+        </div>
+      </div>
+      <p class="kppt-modal-note">
+        打开 <a href="editor.html"><code>editor.html</code></a> 即可在线编辑、自动保存并一键放映。
+        本页默认读取 <code>slides.md</code>；播放器已本地化内置 reveal.js / KaTeX / highlight.js，离线可用。<br>
+        当前版本：<span id="kppt-version">-</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- 默认演示文稿（file:// 双击打开、或 slides.md 读取失败时的兜底） -->
+  <script type="text/template" id="kppt-default-slides"><!-- .slide: data-state="cover-dark" data-background-color="#14263d" -->
+# 项目季度进展汇报
+#### 产品与技术部 · 2026 年第三季度
+
+汇报人：张三　　日期：2026 年 8 月 16 日
+
+Notes:
+- 开场：说明汇报范围与会议安排。
+- 建议将汇报控制在 15 分钟以内。
+
+---
+
+## 汇报提纲
+
+| 序号 | 内容 | 时间 |
+| --- | --- | ---: |
+| 一 | 阶段目标完成情况 | 5 分钟 |
+| 二 | 关键数据与结果分析 | 5 分钟 |
+| 三 | 存在的问题与风险 | 5 分钟 |
+| 四 | 下一阶段工作计划 | 5 分钟 |
+
+--
+
+## 结论摘要
+
+1. 项目整体进度符合计划，核心目标按期完成。
+2. 关键指标较上期均有提升，部分指标超出预期。
+3. 两项中风险问题已明确责任人与完成时限。
+4. 下一阶段重点为全量上线与效果评估。
+
+---
+
+## 一、阶段目标完成情况
+
+| 目标 | 计划完成 | 实际完成 | 状态 |
+| --- | ---: | ---: | ---: |
+| 核心功能开发 | 7 月 31 日 | 7 月 28 日 | 已完成 |
+| 灰度环境上线 | 8 月 5 日 | 8 月 5 日 | 已完成 |
+| 移动端适配 | 8 月 20 日 | 进行中 | 进度 80% |
+| 性能优化 | 8 月 15 日 | 8 月 12 日 | 已完成 |
+
+> 总体完成率 92%，较上期提升 6 个百分点。
+
+Notes:
+- 灰度期间运行稳定，未出现 P0 级故障。
+- 移动端适配剩余工作量预计 3 个工作日。
+
+---
+
+## 二、关键数据与结果分析
+
+| 指标 | 本期 | 上期 | 变化 |
+| --- | ---: | ---: | ---: |
+| 日均活跃用户 | 128,430 | 119,880 | +7.1% |
+| 次周留存率 | 42.6% | 41.2% | +1.4pp |
+| 平均响应时间 | 186 ms | 214 ms | -13.1% |
+| 线上故障次数 | 0 | 1 | — |
+
+**初步结论：** 留存率连续四周上升，性能优化效果明显；新用户首日体验仍需继续观察。
+
+---
+
+## 技术实现说明（节选）
+
+```js [1-3|4-9]
+// 服务端渲染优化
+function createReport(title, data) {
+  return {
+    title,
+    data,
+    engine: 'reveal.js',
+    mode: 'markdown',
+  };
+}
+
+const report = createReport('季度汇报', rawData);
+```
+
+```python
+def evaluate(metrics: dict) -> str:
+    if metrics.get("retention", 0) >= 0.4:
+        return "达标"
+    return "需改进"
+```
+
+Notes:
+- 汇报演示由 KPPT 生成，代码块支持语法高亮与分步显示。
+- 具体实现细节可参考技术文档。
+
+---
+
+## 模型评价指标
+
+行内公式：准确率 $P = \frac{TP}{TP + FP}$
+
+$$ \text{F1} = \frac{2 \times P \times R}{P + R} $$
+
+$$ R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2} $$
+
+---
+
+## 三、存在的问题与风险
+
+| 问题 / 风险 | 等级 | 应对措施 | 责任人 | 完成时限 |
+| --- | --- | --- | --- | --- |
+| 第三方接口稳定性不足 | 高 | 增加缓存与自动重试 | 李雷 | 8 月 22 日 |
+| 新版兼容性待验证 | 中 | 灰度分批放量 | 韩梅梅 | 8 月 25 日 |
+| 排期存在一定压力 | 中 | 调整低优先级需求 | 项目经理 | 8 月 20 日 |
+
+> 高风险事项已制定应急预案，每周例会跟踪闭环。
+
+---
+
+## 四、下一阶段工作计划
+
+| 时间 | 工作内容 | 负责人 |
+| --- | --- | --- |
+| 8 月 18 日 – 8 月 20 日 | 完成移动端适配与回归测试 | 研发组 |
+| 8 月 21 日 – 8 月 25 日 | 分批次全量发布 v2.3.0 | 运维组 |
+| 8 月 26 日 – 8 月 29 日 | 上线效果评估与用户调研 | 数据组 |
+| 8 月 30 日 | 季度复盘与下阶段规划 | 项目经理 |
+
+---
+
+<!-- .slide: data-state="cover-dark" data-background-color="#14263d" -->
+# 谢谢
+
+## 请各位领导、同事批评指正
+
+Notes:
+- 结束页，留出讨论时间。
+- 会后发送演示文稿与会议纪要。
+</script>
+
+  <script src="assets/app/config.js"></script>
+  <script src="assets/vendor/reveal/dist/reveal.js"></script>
+  <script src="assets/vendor/reveal/plugin/markdown/markdown.js"></script>
+  <script src="assets/vendor/reveal/plugin/highlight/highlight.js"></script>
+  <script src="assets/vendor/reveal/plugin/notes/notes.js"></script>
+  <script src="assets/vendor/reveal/plugin/search/search.js"></script>
+  <script src="assets/vendor/reveal/plugin/zoom/zoom.js"></script>
+  <script src="assets/vendor/reveal/plugin/math/math.js"></script>
+  <script src="assets/app/player.js"></script>
+</body>
+</html>

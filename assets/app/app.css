@@ -1,0 +1,558 @@
+/* ============================================================
+   KPPT · 演示播放器样式（学术 / 办公汇报风格）
+   ============================================================ */
+
+:root {
+  --kppt-ink: #1f2937;
+  --kppt-navy: #1f3a5f;
+  --kppt-navy-dark: #14263d;
+  --kppt-accent: #2f5d8a;
+  --kppt-line: #d8dee6;
+  --kppt-paper: #ffffff;
+  --kppt-panel: #f7f8fa;
+  --kppt-muted: #5b6675;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* ---------------- 学术风排版 ---------------- */
+.reveal h1,
+.reveal h2,
+.reveal h3,
+.reveal h4 {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman",
+    "Songti SC", "STSong", "SimSun", serif;
+  letter-spacing: 0.01em;
+  text-shadow: none;
+  text-transform: none;
+}
+
+.reveal h2 {
+  padding-bottom: 0.14em;
+  border-bottom: 1px solid var(--kppt-line);
+}
+
+.reveal p,
+.reveal li {
+  line-height: 1.5;
+}
+
+.reveal a {
+  color: var(--kppt-accent);
+}
+
+.reveal blockquote {
+  width: auto;
+  margin: 0.6em auto;
+  padding: 0.35em 0.9em;
+  border-left: 3px solid #64748b;
+  background: #f7f8fa;
+  color: #475569;
+}
+
+.reveal table {
+  font-size: 0.72em;
+  border-collapse: collapse;
+}
+.reveal table th {
+  background: #eef1f5;
+  color: var(--kppt-ink);
+  font-weight: 600;
+}
+.reveal table th,
+.reveal table td {
+  border-bottom: 1px solid var(--kppt-line) !important;
+}
+
+.reveal pre {
+  width: 92%;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  box-shadow: none;
+  font-size: 0.5em;
+}
+.reveal pre code.hljs {
+  background: #f8fafc;
+}
+
+.reveal .kppt-muted {
+  color: var(--kppt-muted);
+  font-size: 0.8em;
+}
+
+/* 封面 / 结尾深色页 */
+.reveal section[data-state="cover-dark"],
+.reveal section.cover-dark {
+  color: #f8fafc !important;
+}
+.reveal section[data-state="cover-dark"] h1,
+.reveal section[data-state="cover-dark"] h2,
+.reveal section[data-state="cover-dark"] h3,
+.reveal section[data-state="cover-dark"] h4,
+.reveal section.cover-dark h1,
+.reveal section.cover-dark h2,
+.reveal section.cover-dark h3,
+.reveal section.cover-dark h4 {
+  color: #ffffff !important;
+  text-shadow: none;
+}
+.reveal section[data-state="cover-dark"] h2,
+.reveal section.cover-dark h2 {
+  border-bottom-color: rgba(255, 255, 255, 0.35);
+}
+.reveal section[data-state="cover-dark"] a,
+.reveal section.cover-dark a {
+  color: #cbd5e1;
+}
+
+/* 导航控件与进度条使用深蓝灰 */
+.reveal .controls {
+  color: var(--kppt-navy);
+}
+.reveal .progress {
+  background: rgba(31, 58, 95, 0.14);
+  color: var(--kppt-navy);
+}
+.reveal .progress span {
+  background: var(--kppt-navy);
+}
+
+/* ---------------- 加载遮罩 ---------------- */
+#kppt-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #f4f6f8;
+  color: #334155;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  transition: opacity 0.3s ease;
+}
+#kppt-loading.kppt-done {
+  opacity: 0;
+  pointer-events: none;
+}
+.kppt-spinner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #d3dae2;
+  border-top-color: var(--kppt-navy);
+  animation: kppt-spin 0.8s linear infinite;
+}
+@keyframes kppt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------- 悬浮工具栏 ---------------- */
+.kppt-toolbar {
+  position: fixed;
+  top: 12px;
+  right: 14px;
+  z-index: 80;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 28px);
+  padding: 6px 8px;
+  border: 1px solid var(--kppt-line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--kppt-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.kppt-toolbar.kppt-visible,
+body.kppt-tool-active .kppt-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.kppt-toolbar .kppt-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--kppt-line);
+  margin: 0 3px;
+}
+.kppt-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  padding: 7px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.kppt-btn:hover {
+  background: #eef1f5;
+}
+.kppt-btn.kppt-active {
+  background: var(--kppt-navy);
+  border-color: var(--kppt-navy);
+  color: #fff;
+}
+.kppt-btn:focus-visible,
+.kppt-select:focus-visible {
+  outline: 2px solid var(--kppt-accent);
+  outline-offset: 1px;
+}
+.kppt-select {
+  appearance: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--kppt-ink);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 7px;
+  cursor: pointer;
+}
+.kppt-control-label {
+  cursor: default;
+}
+
+/* 画笔颜色 */
+.kppt-pen-colors {
+  display: flex;
+  gap: 4px;
+  padding: 0 2px;
+}
+.kppt-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+  padding: 0;
+  box-sizing: border-box;
+}
+.kppt-color-dot:hover,
+.kppt-color-dot.kppt-active {
+  border-color: var(--kppt-navy);
+  outline: 2px solid rgba(31, 58, 95, 0.25);
+  outline-offset: 1px;
+}
+
+/* 打印 / 导出菜单 */
+.kppt-pop {
+  position: fixed;
+  top: 52px;
+  right: 14px;
+  z-index: 81;
+  width: 250px;
+  padding: 8px;
+  border: 1px solid var(--kppt-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--kppt-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+.kppt-pop p {
+  margin: 8px 4px 2px;
+  font-size: 12px;
+  color: var(--kppt-muted);
+}
+.kppt-pop .kppt-btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+/* ---------------- 计时器 ---------------- */
+.kppt-timer-panel {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  z-index: 80;
+  min-width: 200px;
+  padding: 12px;
+  border: 1px solid var(--kppt-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--kppt-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+.kppt-timer-display {
+  display: block;
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  text-align: center;
+  margin-bottom: 8px;
+  color: var(--kppt-ink);
+}
+.kppt-timer-panel.kppt-overtime .kppt-timer-display {
+  color: #b91c1c;
+}
+.kppt-timer-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.kppt-timer-presets .kppt-btn {
+  font-size: 12px;
+  padding: 5px 8px;
+  border: 1px solid var(--kppt-line);
+}
+.kppt-timer-actions {
+  display: flex;
+  gap: 6px;
+}
+.kppt-timer-actions .kppt-btn {
+  flex: 1;
+  justify-content: center;
+  border: 1px solid var(--kppt-line);
+}
+
+/* ---------------- 可选保密 / 版权脚注 ---------------- */
+.kppt-footnote {
+  position: fixed;
+  left: 14px;
+  bottom: 10px;
+  z-index: 60;
+  max-width: 46vw;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #6b7280;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.kppt-footnote[hidden] {
+  display: none;
+}
+html.print-pdf .kppt-footnote {
+  display: none !important;
+}
+
+/* ---------------- 画笔 / 激光画布 ---------------- */
+#kppt-ink {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 55;
+  pointer-events: none;
+  background: transparent;
+  touch-action: none;
+}
+body.kppt-mode-pen #kppt-ink {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+body.kppt-mode-laser #kppt-ink {
+  pointer-events: auto;
+  cursor: none;
+}
+body.kppt-mode-pen .reveal,
+body.kppt-mode-laser .reveal {
+  user-select: none;
+}
+
+/* ---------------- 底部提示 ---------------- */
+#kppt-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  z-index: 70;
+  transform: translateX(-50%);
+  max-width: min(760px, calc(100vw - 32px));
+  padding: 8px 15px;
+  border: 1px solid var(--kppt-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #334155;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-size: 12.5px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+#kppt-hint.kppt-visible {
+  opacity: 1;
+}
+#kppt-hint kbd {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 1px 5px;
+  border: 1px solid #cbd5e1;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: #f4f6f8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+/* ---------------- 帮助弹窗 ---------------- */
+.kppt-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.45);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+.kppt-modal[hidden] {
+  display: none;
+}
+.kppt-modal-card {
+  width: min(860px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+  padding: 22px 26px;
+  border: 1px solid var(--kppt-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--kppt-ink);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+}
+.kppt-modal-card h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman",
+    "Songti SC", "STSong", "SimSun", serif;
+}
+.kppt-modal-card .kppt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.kppt-modal-card .kppt-col h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--kppt-navy);
+}
+.kppt-modal-card table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.kppt-modal-card td,
+.kppt-modal-card th {
+  padding: 4px 8px;
+  border: 1px solid var(--kppt-line);
+  text-align: left;
+}
+.kppt-modal-card code {
+  background: #eef1f5;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.kppt-modal-close {
+  float: right;
+  color: #334155;
+}
+.kppt-modal-note {
+  margin-bottom: 0;
+  color: #475569;
+  font-size: 13px;
+}
+
+/* ---------------- 打印 ---------------- */
+html.print-pdf .kppt-toolbar,
+html.print-pdf .kppt-pop,
+html.print-pdf .kppt-timer-panel,
+html.print-pdf #kppt-hint,
+html.print-pdf #kppt-ink,
+html.print-pdf #kppt-loading,
+html.print-pdf .kppt-modal {
+  display: none !important;
+}
+
+@media print {
+  .kppt-toolbar,
+  .kppt-pop,
+  .kppt-timer-panel,
+  #kppt-hint,
+  #kppt-ink,
+  #kppt-loading,
+  .kppt-modal {
+    display: none !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .kppt-toolbar {
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .kppt-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .kppt-toolbar .kppt-btn,
+  .kppt-toolbar .kppt-pen-colors,
+  .kppt-toolbar .kppt-sep {
+    flex: 0 0 auto;
+  }
+  .kppt-btn {
+    font-size: 11px;
+    padding: 6px 7px;
+  }
+  .kppt-timer-panel {
+    top: 6px;
+    left: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kppt-spinner {
+    animation: none;
+  }
+  #kppt-loading,
+  .kppt-toolbar,
+  #kppt-hint {
+    transition: none;
+  }
+}

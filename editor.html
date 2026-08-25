@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14263d">
+  <title>KPPT · Markdown 编辑器</title>
+
+  <link rel="stylesheet" href="assets/vendor/highlight/github.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/app/editor.css">
+</head>
+<body>
+  <header class="kppt-editor-header">
+    <a class="kppt-brand" href="index.html" title="打开演示播放器">
+      <span class="dot"></span> <span id="kppt-brand-name">KPPT 编辑器</span>
+    </a>
+    <span class="kppt-editor-stats" id="kppt-editor-stats">加载中…</span>
+
+    <nav class="kppt-editor-actions" aria-label="文稿操作">
+      <button class="kppt-btn kppt-ghost" type="button" data-action="new">新建</button>
+      <button class="kppt-btn kppt-ghost" type="button" data-action="example">示例</button>
+      <button class="kppt-btn kppt-ghost" type="button" data-action="import">导入 .md</button>
+      <button class="kppt-btn kppt-ghost" type="button" data-action="download">下载</button>
+      <button class="kppt-btn kppt-ghost" type="button" data-action="copy-link">复制链接</button>
+      <a class="kppt-btn kppt-primary" href="#" id="kppt-play-link" data-action="play">播放演示</a>
+      <input type="file" id="kppt-import-file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+    </nav>
+  </header>
+
+  <div class="kppt-editor-toolbar" role="toolbar" aria-label="快速插入与演示设置">
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="slide">插入新页</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="subslide">插入子页</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="h2">标题</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="list">列表</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="table">表格</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="code">代码</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="formula">公式</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="notes">备注</button>
+    <button class="kppt-btn kppt-subtle" type="button" data-insert="image">图片</button>
+    <span class="kppt-sep"></span>
+    <label class="kppt-btn kppt-subtle kppt-control-label">
+      主题
+      <select class="kppt-select" id="kppt-theme-select" aria-label="主题">
+        <option value="white">白色</option>
+        <option value="black">黑色</option>
+        <option value="league">League</option>
+        <option value="beige">米色</option>
+        <option value="sky">天空</option>
+        <option value="night">夜晚</option>
+        <option value="serif">衬线</option>
+        <option value="simple">简约</option>
+        <option value="solarized">Solarized</option>
+        <option value="moon">月亮</option>
+        <option value="blood">深红</option>
+        <option value="dracula">Dracula</option>
+      </select>
+    </label>
+    <label class="kppt-btn kppt-subtle kppt-control-label">
+      动画
+      <select class="kppt-select" id="kppt-transition-select" aria-label="切换动画">
+        <option value="slide">滑动</option>
+        <option value="fade">淡入</option>
+        <option value="convex">凸面</option>
+        <option value="concave">凹面</option>
+        <option value="zoom">缩放</option>
+        <option value="none">无</option>
+      </select>
+    </label>
+    <span class="kppt-sep"></span>
+    <button class="kppt-btn kppt-subtle" type="button" data-action="help" aria-controls="kppt-help-modal" aria-expanded="false">语法帮助</button>
+  </div>
+
+  <main class="kppt-editor-main">
+    <section class="kppt-pane">
+      <div class="kppt-pane-title">
+        <strong>Markdown 源码</strong>
+        <span>使用 <code>---</code> 分页、<code>--</code> 纵向子页、<code>Notes:</code> 写备注</span>
+      </div>
+      <textarea id="kppt-md-input" spellcheck="false" placeholder="# 开始编写你的演示文稿&#10;&#10;---&#10;&#10;## 第二页"></textarea>
+    </section>
+
+    <section class="kppt-pane">
+      <div class="kppt-pane-title">
+        <strong>实时预览</strong>
+        <span id="kppt-preview-count"></span>
+      </div>
+      <div id="kppt-preview"></div>
+    </section>
+  </main>
+
+  <footer class="kppt-editor-footer">
+    <span id="kppt-save-status" aria-live="polite">自动保存中…</span>
+    <span>·</span>
+    <span>内容只保存在本浏览器；下载 .md 文件可备份 / 分享</span>
+    <span>·</span>
+    <span>KPPT <span id="kppt-version">-</span> · 支持完全离线使用</span>
+  </footer>
+
+  <!-- 帮助弹窗 -->
+  <div class="kppt-modal" id="kppt-help-modal" hidden>
+    <div class="kppt-modal-card" role="dialog" aria-modal="true" aria-labelledby="kppt-help-title">
+      <button class="kppt-btn kppt-subtle kppt-modal-close" type="button" data-action="close-help">关闭</button>
+      <h2 id="kppt-help-title">Markdown 幻灯片速查</h2>
+      <table>
+        <tr><th>写法</th><th>效果</th></tr>
+        <tr><td><code>---</code>（前后空行）</td><td>分隔出新的横向页面</td></tr>
+        <tr><td><code>--</code>（前后空行）</td><td>当前页向下延伸的纵向子页</td></tr>
+        <tr><td><code># 标题</code> / <code>## 副标题</code></td><td>标题层级</td></tr>
+        <tr><td><code>- 项目</code> / <code>1. 项目</code></td><td>无序 / 有序列表</td></tr>
+        <tr><td><code>| 列 | 列 |</code> + <code>|---|---|</code></td><td>表格</td></tr>
+        <tr><td><code>```js</code> 代码 <code>```</code></td><td>代码块，自动语法高亮</td></tr>
+        <tr><td><code>$E=mc^2$</code> / <code>$$公式$$</code></td><td>行内 / 独立数学公式（KaTeX）</td></tr>
+        <tr><td><code>![说明](图片.png)</code></td><td>插入图片（相对路径）</td></tr>
+        <tr><td><code>Notes:</code> 后接内容</td><td>演讲者备注（S 键查看）</td></tr>
+        <tr><td><code>- 内容 &lt;!-- .element: class="fragment" --&gt;</code></td><td>逐条分步显示</td></tr>
+        <tr><td><code>&lt;!-- .slide: data-background="#123" --&gt;</code></td><td>设置本页背景 / 属性</td></tr>
+      </table>
+      <p class="kppt-modal-note">
+        详细文档可参考 reveal.js 官方 Markdown 语法。播放时按 <code>?</code> 可查看放映快捷键。
+      </p>
+    </div>
+  </div>
+
+  <!-- 离线示例（file:// 双击打开或 slides.md 读取失败时使用） -->
+  <script type="text/template" id="kppt-editor-sample"><!-- .slide: data-state="cover-dark" data-background-color="#14263d" -->
+# 项目季度进展汇报
+#### 产品与技术部 · 2026 年第三季度
+
+汇报人：张三　　日期：2026 年 8 月 16 日
+
+Notes:
+- 开场：说明汇报范围与会议安排。
+- 建议将汇报控制在 15 分钟以内。
+
+---
+
+## 汇报提纲
+
+| 序号 | 内容 | 时间 |
+| --- | --- | ---: |
+| 一 | 阶段目标完成情况 | 5 分钟 |
+| 二 | 关键数据与结果分析 | 5 分钟 |
+| 三 | 存在的问题与风险 | 5 分钟 |
+| 四 | 下一阶段工作计划 | 5 分钟 |
+
+--
+
+## 结论摘要
+
+1. 项目整体进度符合计划，核心目标按期完成。
+2. 关键指标较上期均有提升，部分指标超出预期。
+3. 两项中风险问题已明确责任人与完成时限。
+4. 下一阶段重点为全量上线与效果评估。
+
+---
+
+## 一、阶段目标完成情况
+
+| 目标 | 计划完成 | 实际完成 | 状态 |
+| --- | ---: | ---: | ---: |
+| 核心功能开发 | 7 月 31 日 | 7 月 28 日 | 已完成 |
+| 灰度环境上线 | 8 月 5 日 | 8 月 5 日 | 已完成 |
+| 移动端适配 | 8 月 20 日 | 进行中 | 进度 80% |
+| 性能优化 | 8 月 15 日 | 8 月 12 日 | 已完成 |
+
+> 总体完成率 92%，较上期提升 6 个百分点。
+
+Notes:
+- 灰度期间运行稳定，未出现 P0 级故障。
+- 移动端适配剩余工作量预计 3 个工作日。
+
+---
+
+## 二、关键数据与结果分析
+
+| 指标 | 本期 | 上期 | 变化 |
+| --- | ---: | ---: | ---: |
+| 日均活跃用户 | 128,430 | 119,880 | +7.1% |
+| 次周留存率 | 42.6% | 41.2% | +1.4pp |
+| 平均响应时间 | 186 ms | 214 ms | -13.1% |
+| 线上故障次数 | 0 | 1 | — |
+
+**初步结论：** 留存率连续四周上升，性能优化效果明显；新用户首日体验仍需继续观察。
+
+---
+
+## 技术实现说明（节选）
+
+```js [1-3|4-9]
+// 服务端渲染优化
+function createReport(title, data) {
+  return {
+    title,
+    data,
+    engine: 'reveal.js',
+    mode: 'markdown',
+  };
+}
+
+const report = createReport('季度汇报', rawData);
+```
+
+```python
+def evaluate(metrics: dict) -> str:
+    if metrics.get("retention", 0) >= 0.4:
+        return "达标"
+    return "需改进"
+```
+
+Notes:
+- 汇报演示由 KPPT 生成，代码块支持语法高亮与分步显示。
+- 具体实现细节可参考技术文档。
+
+---
+
+## 模型评价指标
+
+行内公式：准确率 $P = \frac{TP}{TP + FP}$
+
+$$ \text{F1} = \frac{2 \times P \times R}{P + R} $$
+
+$$ R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2} $$
+
+---
+
+## 三、存在的问题与风险
+
+| 问题 / 风险 | 等级 | 应对措施 | 责任人 | 完成时限 |
+| --- | --- | --- | --- | --- |
+| 第三方接口稳定性不足 | 高 | 增加缓存与自动重试 | 李雷 | 8 月 22 日 |
+| 新版兼容性待验证 | 中 | 灰度分批放量 | 韩梅梅 | 8 月 25 日 |
+| 排期存在一定压力 | 中 | 调整低优先级需求 | 项目经理 | 8 月 20 日 |
+
+> 高风险事项已制定应急预案，每周例会跟踪闭环。
+
+---
+
+## 四、下一阶段工作计划
+
+| 时间 | 工作内容 | 负责人 |
+| --- | --- | --- |
+| 8 月 18 日 – 8 月 20 日 | 完成移动端适配与回归测试 | 研发组 |
+| 8 月 21 日 – 8 月 25 日 | 分批次全量发布 v2.3.0 | 运维组 |
+| 8 月 26 日 – 8 月 29 日 | 上线效果评估与用户调研 | 数据组 |
+| 8 月 30 日 | 季度复盘与下阶段规划 | 项目经理 |
+
+---
+
+<!-- .slide: data-state="cover-dark" data-background-color="#14263d" -->
+# 谢谢
+
+## 请各位领导、同事批评指正
+
+Notes:
+- 结束页，留出讨论时间。
+- 会后发送演示文稿与会议纪要。
+</script>
+
+  <script src="assets/app/config.js"></script>
+  <script src="assets/vendor/reveal/plugin/markdown/markdown.js"></script>
+  <script src="assets/vendor/highlight/highlight.min.js"></script>
+  <script src="assets/vendor/katex/dist/katex.min.js"></script>
+  <script src="assets/vendor/katex/dist/contrib/auto-render.min.js"></script>
+  <script src="assets/app/editor.js"></script>
+</body>
+</html>

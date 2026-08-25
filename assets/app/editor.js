@@ -582,7 +582,7 @@
     if (brand) brand.textContent = (APP.appName || 'KPPT') + ' 编辑器';
 
     var version = document.getElementById('kppt-version');
-    if (version) version.textContent = 'v' + (APP.version || '1.3.0');
+    if (version) version.textContent = 'v' + (APP.version || '1.3.1');
   }
 
   /* ---------------- 启动 ---------------- */

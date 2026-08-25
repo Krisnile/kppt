@@ -248,7 +248,7 @@
 
   function applyFooterAndVersion() {
     var ver = document.getElementById('kppt-version');
-    if (ver) ver.textContent = 'v' + (APP.version || '1.3.0');
+    if (ver) ver.textContent = 'v' + (APP.version || '1.3.1');
 
     var footer = document.getElementById('kppt-footnote');
     if (footer && APP.footerText) {

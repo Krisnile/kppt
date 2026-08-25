@@ -1,7 +1,6 @@
 # KPPT
 
-KPPT 是一个轻量、可完全离线运行的 Markdown 网页演示工具，适合项目汇报、
-技术分享和培训演示。基于 reveal.js，下载后即可编辑和放映。
+KPPT 是一个轻量、可完全离线运行的 Markdown 网页演示工具，基于 reveal.js，下载后即可编辑和放映。
 
 ## 特性
 
@@ -19,6 +18,8 @@ npx @krisnile/kppt init my-deck
 cd my-deck
 npx @krisnile/kppt serve
 ```
+
+使用 `npx` 时需写完整包名；全局安装后可直接使用 `kppt`。
 
 也可以直接克隆：
 

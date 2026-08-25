@@ -14,7 +14,7 @@ const {
   smoke,
 } = require('../lib');
 
-const HELP = `KPPT ${pkg.version} · 轻量级企业网页演示系统
+const HELP = `KPPT ${pkg.version} · 轻量 Markdown 网页演示工具
 
 用法：
   kppt                      启动本地演示服务（默认端口 8756）
@@ -36,9 +36,9 @@ const HELP = `KPPT ${pkg.version} · 轻量级企业网页演示系统
   --force                   init 时允许写入非空目录
 
 示例：
-  npx kppt init my-deck
-  cd my-deck && npx kppt serve --port 9000
-  npx kppt export --zip
+  npx @krisnile/kppt init my-deck
+  cd my-deck && npx @krisnile/kppt serve --port 9000
+  npx @krisnile/kppt export --zip
 `;
 
 function parseArgv(argv) {
@@ -101,7 +101,7 @@ async function runCommand(command, options) {
     console.log('');
     console.log('下一步：');
     console.log('  cd ' + displayPath);
-    console.log('  npx kppt serve');
+    console.log('  npx @krisnile/kppt serve');
     console.log('  打开 editor.html 编辑内容，或直接修改 slides.md');
     return 0;
   }
@@ -111,7 +111,7 @@ async function runCommand(command, options) {
 
   if (command === 'sync') {
     if (context.external) {
-      throw new Error('当前目录不是 KPPT 项目，请先运行：npx kppt init');
+      throw new Error('当前目录不是 KPPT 项目，请先运行：npx @krisnile/kppt init');
     }
     const files = syncTemplates(root);
     console.log('已同步 slides.md：' + files.join('、'));

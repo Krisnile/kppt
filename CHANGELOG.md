@@ -2,6 +2,12 @@
 
 本文件记录 KPPT 的重要变更。版本号遵循 `主版本.次版本.修订号`。
 
+## 1.3.1
+
+- 修正 scoped npm 包名及 `npx` 命令提示
+- 简化项目简介与相关文案
+- 增加发布前的 npm 命令一致性检查
+
 ## 1.3.0
 
 - 新增 npm CLI 与 Node API：`kppt init / serve / sync / check / smoke / export`

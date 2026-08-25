@@ -10,7 +10,7 @@
 
   var defaults = {
     /** 项目版本号 */
-    version: '1.3.0',
+    version: '1.3.1',
 
     /** 应用名称，会显示在标题和页脚中 */
     appName: 'KPPT',

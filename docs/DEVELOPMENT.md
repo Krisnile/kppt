@@ -2,7 +2,7 @@
 
 KPPT 是一个零构建依赖的网页演示系统：静态 HTML + 原生 JavaScript + 本地化的 reveal.js 4.6.1。
 项目同时提供 Node.js CLI（可发布到 npm）与 Python 备用脚本，二者均不依赖第三方运行时包。
-本文档面向需要在企业环境中进行二次开发的维护者。
+本文档面向需要进行二次开发的维护者。
 
 ---
 
@@ -147,7 +147,7 @@ npx @krisnile/kppt export --zip
 
 ## 7. Node.js API
 
-除 CLI 外，核心能力以 CommonJS 模块导出，可在企业 Node 服务中集成：
+除 CLI 外，核心能力以 CommonJS 模块导出，可在 Node 服务中集成：
 
 ```js
 const kppt = require('@krisnile/kppt');

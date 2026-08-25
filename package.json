@@ -1,5 +1,5 @@
 {
-  "name": "kppt",
+  "name": "@krisnile/kppt",
   "version": "1.3.0",
   "description": "开箱即用、完全离线的企业级 Markdown 网页演示系统。基于 reveal.js 二次开发，支持演讲者视图、画笔、激光笔、会议计时、全文搜索与 PDF 导出。",
   "license": "MIT",

@@ -6,7 +6,7 @@
 
 - 新增 npm CLI 与 Node API：`kppt init / serve / sync / check / smoke / export`
 - 新增 TypeScript 类型定义 `index.d.ts`
-- 新增零依赖 ZIP 构建器，`npx kppt export --zip` 可生成可部署压缩包
+- 新增零依赖 ZIP 构建器，`npx @krisnile/kppt export --zip` 可生成可部署压缩包
 - 服务端新增路径穿越防护与 `/healthz` 探活
 - 新增 `assets/app/config.js` 全局配置：应用名称、版本、默认主题、功能开关、保密脚注等
 - 新增 `tools/build.py`：`sync` / `check` / `export` 三条轻量构建命令

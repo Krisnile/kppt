@@ -38,12 +38,12 @@ KPPT 是一个零构建依赖的网页演示系统：静态 HTML + 原生 JavaSc
 
 ```bash
 # npm CLI（推荐）
-npx kppt init my-deck       # 创建新项目
-npx kppt serve              # 启动服务
-npx kppt sync               # 同步 slides.md
-npx kppt check              # 完整性检查
-npx kppt smoke              # 冒烟测试
-npx kppt export --zip       # 导出部署包
+npx @krisnile/kppt init my-deck       # 创建新项目
+npx @krisnile/kppt serve              # 启动服务
+npx @krisnile/kppt sync               # 同步 slides.md
+npx @krisnile/kppt check              # 完整性检查
+npx @krisnile/kppt smoke              # 冒烟测试
+npx @krisnile/kppt export --zip       # 导出部署包
 
 # Python 备用方式
 python3 server.py
@@ -56,10 +56,10 @@ python3 tools/build.py export --zip
 发布前建议依次执行：
 
 ```bash
-npx kppt sync
-npx kppt check
-npx kppt smoke
-npx kppt export --zip
+npx @krisnile/kppt sync
+npx @krisnile/kppt check
+npx @krisnile/kppt smoke
+npx @krisnile/kppt export --zip
 ```
 
 ---
@@ -150,7 +150,7 @@ npx kppt export --zip
 除 CLI 外，核心能力以 CommonJS 模块导出，可在企业 Node 服务中集成：
 
 ```js
-const kppt = require('kppt');
+const kppt = require('@krisnile/kppt');
 
 // 启动服务器
 const instance = await kppt.startServer({ root: '/path/to/project', port: 0, open: false });
@@ -174,8 +174,8 @@ kppt.createProject('/srv/decks/q3-report', { force: true });
 
 ## 8. 部署建议
 
-- 单机演示：双击 `start.command` / `start.bat`，或 `npx kppt serve`。
-- 团队内网：执行 `npx kppt export --zip`，把 `dist/kppt.zip` 部署到任意静态服务器（Nginx / IIS / Apache）。
+- 单机演示：双击 `start.command` / `start.bat`，或 `npx @krisnile/kppt serve`。
+- 团队内网：执行 `npx @krisnile/kppt export --zip`，把 `dist/kppt.zip` 部署到任意静态服务器（Nginx / IIS / Apache）。
 - 健康检查：Node CLI 与 `server.py` 均提供 `/healthz`，可用于负载均衡或监控探活。
 - 无服务器场景：直接分发整个项目目录，用户双击 `index.html` 即可放映；编辑内容使用 `editor.html`。
 - 安全提示：编辑器与播放器允许 Markdown 内嵌 HTML，适合可信内网使用；若部署到公网，应增加登录鉴权并避免加载不可信文稿。

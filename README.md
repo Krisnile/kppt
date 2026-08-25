@@ -15,9 +15,9 @@ KPPT 是一个轻量、可完全离线运行的 Markdown 网页演示工具，�
 ## 快速开始
 
 ```bash
-npx kppt init my-deck
+npx @krisnile/kppt init my-deck
 cd my-deck
-npx kppt serve
+npx @krisnile/kppt serve
 ```
 
 也可以直接克隆：
